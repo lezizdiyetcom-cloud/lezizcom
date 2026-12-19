@@ -41,7 +41,9 @@ import {
 import { createClient } from '@/lib/supabase/client'
 import { sections, fields, labels, date, tl, today, type Row } from './model'
 import { plus, earliest } from '@/lib/ld/calendar'
-import { Editor, Manual } from './Editor'
+import './panel12.css'
+import { Manual } from './Manual'
+import { Editor } from './Editor'
 const icons = [
   LayoutDashboard,
   ShoppingBag,
@@ -134,6 +136,9 @@ export default function Console({ email, configured }: { email: string; configur
     [more, M] = useState<Row[]>([]),
     [count, C] = useState(0),
     [query, Q] = useState(''),
+    [quick, Z] = useState(''),
+    [sort, S] = useState('new'),
+    [limit, Y] = useState(25),
     [filter, F] = useState(''),
     [page, P] = useState(0),
     [open, O] = useState(false),
@@ -148,8 +153,12 @@ export default function Console({ email, configured }: { email: string; configur
     box = useRef<HTMLDialogElement>(null)
   function go(s: string, f = '') {
     K(s)
+    Z('')
+    S('new')
+    Y(25)
     Q('')
-    F(f)
+    F(f === 'soon' ? '' : f)
+    Z(f === 'soon' ? 'soon' : '')
     P(0)
     O(false)
     A(null)
@@ -170,7 +179,7 @@ export default function Console({ email, configured }: { email: string; configur
     E('')
     P(0)
     Promise.all([
-      list(orders ? 'orders' : k, day),
+      list(k === 'members' ? k : orders ? 'orders' : k, day),
       home ? list('dispatch', today()) : k === 'neighborhoods' ? list('districts') : [],
       home ? api({ action: 'count' }) : 0,
     ])
@@ -273,7 +282,7 @@ export default function Console({ email, configured }: { email: string; configur
   const member = k === 'members'
   const tabs = orders
     ? member
-      ? ['', 'soon', 'future', 'debt']
+      ? ['', 'future', 'frozen', 'special', 'debt']
       : ['', 'active', 'pending_payment', 'completed', 'cancelled', 'archive']
     : fields[k]?.is_active
       ? ['', 'yes', 'no']
@@ -283,20 +292,66 @@ export default function Console({ email, configured }: { email: string; configur
           ? ['', 'new', 'read', 'replied']
           : []
   const names: Row = {
-    '': member ? 'Aktif üyelikler' : 'Tümü',
+    '': member ? 'Bitiş takibi' : 'Tümü',
     soon: 'Son 3 gün',
+    special: 'Juice / Telafi / Özel',
+    frozen: 'Donduranlar',
     future: 'Yeni başlayacak',
     debt: 'Bakiyesi olan',
     archive: 'Arşiv',
     yes: 'Aktif',
     no: 'Pasif',
   }
+  const quicks: Row = {
+    '': 'Tümü',
+    soon: 'Son 3 gün',
+    tomorrow: 'Yarın son',
+    cal: 'Kalorisi eksik',
+    sunday: 'Pazar hariç',
+    week: 'Hafta sonu hariç',
+    notes: 'Notu olanlar',
+  }
+  const calOf = (x: Row) =>
+    String(x.dietitian_note || '').match(/\b(\d{3,4})\b/)?.[1] ||
+    String(x.order_note || '').match(/(\d{3,4})\s*kcal/i)?.[1]
+  function checkQuick(x: Row) {
+    switch (quick) {
+      case 'soon':
+        return soon(x)
+      case 'tomorrow':
+        return x.estimated_end_date === plus(today(), 1)
+      case 'cal':
+        return !calOf(x) && !/juice|detoks|shot/i.test(x.package_title)
+      case 'sunday':
+        return x.delivery_schedule_type === 'except_sunday'
+      case 'week':
+        return x.delivery_schedule_type === 'weekdays_only'
+      case 'notes':
+        return !!(x.special_ops_note || x.courier_note || x.dietitian_note || x.order_note)
+      default:
+        return true
+    }
+  }
   const base = home
     ? rows.filter((x) => ['active', 'pending_payment'].includes(x.status))
     : member
-      ? [...active].sort((a, b) => String(a.estimated_end_date).localeCompare(String(b.estimated_end_date)))
+      ? rows
+          .filter((x) => !x.is_archived)
+          .sort((a, b) =>
+            filter === 'future'
+              ? String(b.created_at).localeCompare(String(a.created_at))
+              : String(a.estimated_end_date).localeCompare(String(b.estimated_end_date)),
+          )
       : rows
   function matches(x: Row, f: string) {
+    if (member) {
+      if (f === 'debt') return x.balance_due > 0 && x.status !== 'cancelled'
+      if (f === 'frozen') return x.status === 'frozen'
+      if (x.status !== 'active') return false
+      if (f === 'special')
+        return /juice|telafi|özel/i.test(x.package_title + ' ' + (x.special_ops_note || ''))
+      return f === 'future' ? x.start_date > today() : true
+    }
     if (f === 'archive') return x.is_archived
     if (orders && x.is_archived) return false
     return (
@@ -317,12 +372,21 @@ export default function Console({ email, configured }: { email: string; configur
   const filtered = base.filter(
     (x) =>
       matches(x, filter) &&
+      checkQuick(x) &&
       (!query ||
         JSON.stringify([x, k === 'neighborhoods' ? more.find((z) => z.id === x.district_id)?.name : ''])
           .toLocaleLowerCase('tr')
           .includes(query.toLocaleLowerCase('tr'))),
   )
-  const size = home ? 10 : k === 'packages' ? 12 : 25
+  if (k === 'orders' && sort !== 'new')
+    filtered.sort((a, b) =>
+      sort === 'old'
+        ? String(a.created_at).localeCompare(String(b.created_at))
+        : sort === 'price'
+          ? b.grand_total - a.grand_total
+          : String(a.start_date).localeCompare(String(b.start_date)),
+    )
+  const size = home ? 10 : k === 'packages' ? 12 : orders ? limit : 25
   const visible = filtered.slice(page * size, (page + 1) * size)
   const units = (xs: Row[]) => xs.reduce((v, x) => v + Number(x.package_quantity), 0)
   function edit(x: Row, manual = false) {
@@ -375,7 +439,18 @@ export default function Console({ email, configured }: { email: string; configur
       eft: tl(r.grand_total) + ' tutarındaki tek siparişin hesaba geçtiğini doğruluyor musun?',
       open: 'Teslimat günü yeniden açılsın mı?',
       delivered: 'Bu sevkiyat teslim edildi mi?',
-      manual: 'Havale bekleyen sipariş oluşturulsun mu?',
+      manual:
+        'Sipariş oluşturulsun mu? Toplam ' +
+        tl(r.total / 100) +
+        ' · Tahsil edilen ' +
+        tl(r.paid) +
+        ' · Kalan ' +
+        tl(r.total / 100 - Number(r.paid || 0)),
+      collect: tl(r.amount) + ' tutarındaki havale hesaba geçti mi?',
+      customer: 'Mesaj üyenin Hesabım sayfasında görünsün mü?',
+      cancel: 'Bu ödenmemiş sipariş ve bekleyen teslimatları iptal edilsin mi?',
+      reprice: 'Sipariş toplamı ' + tl(r.amount) + ' olarak güncellensin mi?',
+      note: 'İç not geçmişe eklensin mi?',
       save: 'Bu değişiklikler kaydedilsin mi?',
     }
     if (!confirm(ask[action])) return
@@ -385,7 +460,12 @@ export default function Console({ email, configured }: { email: string; configur
         k: orders ? 'orders' : k,
         id: r.id,
         day: r.blocked_date,
-        r: action === 'eft' ? { amount: r.grand_total } : ['save', 'manual'].includes(action) ? r : undefined,
+        r:
+          action === 'eft'
+            ? { amount: r.grand_total }
+            : ['save', 'manual', 'collect', 'customer', 'reprice', 'cancel', 'note'].includes(action)
+              ? r
+              : undefined,
       })
       A(null)
       N(a.warning || 'İşlem tamamlandı.')
@@ -399,7 +479,15 @@ export default function Console({ email, configured }: { email: string; configur
       'Tahsil edilen',
       tl(
         rows.reduce(
-          (s, x) => s + (x.payment_status === 'paid' && x.status !== 'cancelled' ? Number(x.grand_total) : 0),
+          (s, x) =>
+            s +
+            (x.status === 'cancelled'
+              ? 0
+              : x.payment_status === 'paid'
+                ? Number(x.grand_total)
+                : x.payment_method === 'eft' && x.balance_due > 0
+                  ? Math.max(0, x.grand_total - x.balance_due)
+                  : 0),
           0,
         ),
       ),
@@ -510,6 +598,37 @@ export default function Console({ email, configured }: { email: string; configur
                     </button>
                   ) : (
                     <>
+                      {k === 'orders' && (
+                        <select
+                          aria-label="Sırala"
+                          value={sort}
+                          onChange={(e) => {
+                            S(e.target.value)
+                            P(0)
+                          }}
+                        >
+                          <option value="new">En yeni</option>
+                          <option value="old">En eski</option>
+                          <option value="price">En yüksek tutar</option>
+                          <option value="start">Başlangıç tarihi</option>
+                        </select>
+                      )}
+                      {orders && (
+                        <select
+                          aria-label="Sayfa boyutu"
+                          value={limit}
+                          onChange={(e) => {
+                            Y(Number(e.target.value))
+                            P(0)
+                          }}
+                        >
+                          {[10, 25, 50, 100].map((n) => (
+                            <option key={n} value={n}>
+                              {n} / sayfa
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       <label className="ad-search">
                         <Search />
                         <input
@@ -582,17 +701,52 @@ export default function Console({ email, configured }: { email: string; configur
                   )}
                 </div>
                 {!home && tabs.length > 0 && (
-                  <div className="ad-tabs">
+                  <div className={member ? 'ad-tabs ld12-tabs' : 'ad-tabs'}>
                     {tabs.map((f) => (
                       <button
                         key={f}
                         className={filter === f ? 'green' : ''}
                         onClick={() => {
                           F(f)
+                          Z('')
                           P(0)
                         }}
                       >
-                        {names[f] || labels[f]} · {base.filter((x) => matches(x, f)).length}
+                        {member ? (
+                          <>
+                            <strong>{base.filter((x) => matches(x, f)).length}</strong>
+                            {names[f]}
+                            {f === 'debt' && (
+                              <small>
+                                {tl(
+                                  base
+                                    .filter((x) => matches(x, f))
+                                    .reduce((a, x) => a + Number(x.balance_due), 0),
+                                )}
+                              </small>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            {names[f] || labels[f]} · {base.filter((x) => matches(x, f)).length}
+                          </>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {member && (
+                  <div className="ad-tabs">
+                    {Object.entries(quicks).map(([key, v]) => (
+                      <button
+                        key={key}
+                        className={quick === key ? 'green' : ''}
+                        onClick={() => {
+                          Z(key)
+                          P(0)
+                        }}
+                      >
+                        {v}
                       </button>
                     ))}
                   </div>
@@ -600,6 +754,45 @@ export default function Console({ email, configured }: { email: string; configur
                 {!visible.length && <p className="ad-empty">Bu seçimde kayıt bulunamadı.</p>}
                 <div className={k === 'packages' ? 'ad-products' : ''}>
                   {visible.map((x) => {
+                    if (member)
+                      return (
+                        <article className="ld12-member" key={x.id}>
+                          <div>
+                            <strong>{x.customer_name}</strong>
+                            <p>
+                              {x.customer_phone} · {x.district_name}
+                            </p>
+                            <code>{x.order_number}</code>
+                          </div>
+                          <div>
+                            {date(x.start_date)} → <b>{date(x.estimated_end_date)}</b>
+                            <p>
+                              {x.duration_days} gün · {x.left} paket kaldı · {x.held} dondurma
+                            </p>
+                          </div>
+                          <div>
+                            <strong>{x.package_title}</strong>
+                            <p>
+                              {calOf(x) ? calOf(x) + ' kcal · ' : ''}
+                              {x.delivery_schedule_type === 'weekdays_only'
+                                ? 'Hafta içi'
+                                : x.delivery_schedule_type === 'except_sunday'
+                                  ? 'Pazar hariç'
+                                  : 'Her gün'}
+                            </p>
+                            {x.courier_note && <p className="courier">Kurye · {x.courier_note}</p>}
+                            {x.dietitian_note && <p>{x.dietitian_note}</p>}
+                            {x.order_note && <p>{x.order_note}</p>}
+                            {x.special_ops_note && <p className="ops">{x.special_ops_note}</p>}
+                          </div>
+                          <div>
+                            {x.balance_due > 0 && <p className="ops">{tl(x.balance_due)} bakiye</p>}
+                            <button disabled={busy} onClick={() => edit(x)}>
+                              Düzenle <ChevronRight />
+                            </button>
+                          </div>
+                        </article>
+                      )
                     const y = x.orders || x
                     const sub = orders
                       ? x.package_title +

@@ -1,0 +1,109 @@
+.ld-admin .ld12-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 20px 0;
+  gap: 10px;
+}
+.ld-admin .ld12-tabs button {
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #dae5ee;
+  min-height: 90px;
+  align-content: center;
+  border-radius: 13px;
+}
+.ld-admin .ld12-tabs button.green {
+  background: #102b32;
+  color: #fff;
+}
+.ld-admin .ld12-tabs strong {
+  font-size: 22px;
+  color: #008568;
+}
+.ld-admin .ld12-tabs button.green strong {
+  color: #ffce55;
+}
+.ld12-member {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1.4fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #e5ebf3;
+  overflow-wrap: anywhere;
+}
+.ld12-member p {
+  font-size: 12px;
+  color: #53667b;
+  margin: 5px 0;
+}
+.ld12-member b,
+.ld12-member code {
+  font-size: 13px;
+  color: #00775e;
+}
+.ld12-member .courier,
+.ld12-member .ops {
+  background: #eaf6ff;
+  color: #064f77;
+  padding: 5px;
+  border-radius: 6px;
+}
+.ld12-member .ops {
+  background: #fff2ea;
+  color: #9d4213;
+}
+.ld12-box {
+  margin: 16px 0;
+  padding: 17px;
+  border: 1px solid #dbe4ed;
+  background: #f7f9fc;
+  border-radius: 14px;
+}
+.ld12-box.mint {
+  border-color: #a2e1cd;
+  background: #f2fbf7;
+}
+.ld12-box .ad-grid {
+  margin-bottom: 0;
+}
+.ld-admin summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.ld-admin dialog [role='alert']:not(:empty) {
+  position: sticky;
+  top: 37px;
+  z-index: 3;
+}
+@media (max-width: 1080px) {
+  .ld12-member {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ld-admin .ld12-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .ld-admin .ld12-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ld12-box {
+    padding: 10px;
+  }
+  .ld12-member {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .ld12-member > div:last-child {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+.ld-admin nav button.chosen,
+.ld-admin nav button.chosen:hover:not(:disabled) {
+  background: #008467;
+  color: white;
+}

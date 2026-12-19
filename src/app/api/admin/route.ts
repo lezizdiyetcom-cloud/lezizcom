@@ -4,8 +4,9 @@ import { stories } from '@/lib/ld/editorial'
 import { content } from '@/lib/ld/content'
 import { fields, cms, today, type Row } from '../../admin/model'
 import { createHash, randomUUID } from 'node:crypto'
-import { quote, validInput } from '@/lib/ld/engine'
-import { starts, plans, schedule, type Plan } from '@/lib/ld/calendar'
+import { calculate, datesFor, phone } from '../../admin/pricing12'
+import { validInput } from '@/lib/ld/engine'
+import { plans, type Plan } from '@/lib/ld/calendar'
 import { dates } from '@/lib/ld/payment'
 const reply = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
@@ -45,7 +46,7 @@ const columns: Record<string, string> = {
 }
 const detail =
   columns.orders +
-  ',full_address,courier_note,order_note,dietitian_note,special_ops_note,delivery_schedule_type,invoice_type,height_cm,age,weight_kg,coupon_code,discount_total,logistics_fee_total,package_subtotal,addons_total'
+  ',user_id,invoice_details,full_address,courier_note,order_note,dietitian_note,special_ops_note,delivery_schedule_type,invoice_type,temp_address_changes,temp_address_notes,height_cm,age,weight_kg,coupon_code,discount_total,logistics_fee_total,package_subtotal,addons_total'
 const stamp = (r: any) => createHash('sha256').update(JSON.stringify(r)).digest('hex')
 const isDate = (v: string) =>
   /^\d{4}-\d\d-\d\d$/.test(v) &&
@@ -218,7 +219,51 @@ export async function POST(req: Request) {
       const e = await db.from('ld11_events').insert({ actor: user.id, action: a, subject: s })
       return reply({ ok: true, warning: e.error ? 'Kaydedildi ancak işlem geçmişine yazılamadı.' : '' })
     }
+    if (action === 'lookup') {
+      const digits = phone(String(r.phone))
+      check(/^5\d{9}$/.test(digits), 'Telefonu kontrol et.')
+      return reply(result(await db.rpc('ld12_lookup', { phone_digits: digits })))
+    }
+    if (['note', 'customer', 'reprice', 'cancel', 'collect'].includes(action)) {
+      check(/^[a-f0-9-]{36}$/.test(r.token))
+      const amount = ['collect', 'reprice'].includes(action) ? Number(r.amount) : null
+      check(
+        action !== 'collect' ? !!r.memo?.trim() : amount && amount > 0 && amount <= Number(r.expected),
+        'Tutarı veya notu kontrol et.',
+      )
+      if (['cancel', 'reprice'].includes(action)) check(r.memo.trim().length >= 3, 'Gerekçe gir.')
+      const op = result(
+        await db.rpc('ld12_manage', {
+          cmd: action,
+          actor_id: user.id,
+          data_in: { id, token: r.token, amount, expected: r.expected, memo: String(r.memo || '') },
+        }),
+      )
+      return reply({ ok: true, warning: op + ' güncellendi.' })
+    }
     if (action === 'list') {
+      if (k === 'members') {
+        const board = await all(() =>
+          db
+            .from('orders')
+            .select(
+              columns.orders +
+                ',order_note,courier_note,dietitian_note,special_ops_note,delivery_schedule_type,excluded_weekdays,temp_address_changes,order_deliveries(status,package_quantity)',
+            )
+            .in('status', ['active', 'frozen', 'pending_payment', 'completed'])
+            .order('id'),
+        )
+        return reply(
+          board.map(({ order_deliveries = [], ...x }) => ({
+            ...x,
+            left: order_deliveries
+              .filter((d: Row) => ['scheduled', 'preparing', 'pending_payment'].includes(d.status))
+              .reduce((n: number, d: Row) => n + Number(d.package_quantity), 0),
+            held: order_deliveries.filter((d: Row) => d.status === 'frozen').length,
+          })),
+        )
+      }
+
       if (cms.includes(k)) return reply((await content(k, true)).map((x) => normalize(k, x)))
       if (k === 'dispatch') {
         check(isDate(day))
@@ -262,6 +307,16 @@ export async function POST(req: Request) {
       const o = result(await db.from('orders').select(detail).eq('id', id).single())
       return reply({
         ...normalize('orders', o),
+        invoice_details: undefined,
+        manualOrder: !!o.invoice_details?.manual,
+        history: result(
+          await db
+            .from('ld12_history')
+            .select('id,kind,amount,content,created_at')
+            .eq('order_id', id)
+            .order('created_at', { ascending: false }),
+        ),
+
         deliveries: result(
           await db
             .from('order_deliveries')
@@ -272,6 +327,14 @@ export async function POST(req: Request) {
       })
     }
     if (['freeze', 'eft', 'delivered'].includes(action)) {
+      if (action === 'eft') {
+        const order = result(await db.from('orders').select('balance_due,grand_total').eq('id', id).single())
+        check(
+          !order.balance_due || Number(order.balance_due) === Number(order.grand_total),
+          'Kısmi ödeme var. Kalan tutarı tahsilat alanından gir.',
+        )
+      }
+
       result(
         await db.rpc('ld11_operation', {
           op: action,
@@ -296,12 +359,13 @@ export async function POST(req: Request) {
       const c = await loadCatalog([s.slug], [s.region]),
         p = c.products[0],
         zone = c.regions[0]
-      const quoteInfo = quote(c, s),
+      check(!r.base || String(r.reason || '').trim().length > 2, 'Özel fiyat açıklaması gerekli.')
+      const quoteInfo = calculate(c, s, r.base),
         plan = r.plan as Plan,
         cal = await dates()
       check(
         quoteInfo.total === r.total &&
-          starts(cal, plan, p.leziz_options.start_weekday_iso === 1).includes(r.start),
+          datesFor(cal, plan, quoteInfo.monday, r.excluded, s.days, r.start).possible.includes(r.start),
         'Fiyat veya tarih değişti. Formu yeniden aç.',
       )
       check(
@@ -312,9 +376,13 @@ export async function POST(req: Request) {
           r.address.trim().length > 7 &&
           (!r.email || /^\S+@\S+\.\S+$/.test(r.email)),
       )
-      const { deliveries, end } = schedule(r.start, plan, s.days, 1, cal.closed),
+      const { deliveries, end } = datesFor(cal, plan, quoteInfo.monday, r.excluded, s.days, r.start),
         q = quoteInfo
       const order = {
+        user_id: r.person || null,
+        height_cm: r.height || null,
+        weight_kg: r.weight || null,
+        age: r.age || null,
         customer_name: r.name,
         customer_email: r.email || null,
         customer_phone: r.phone,
@@ -323,7 +391,7 @@ export async function POST(req: Request) {
         neighborhood_name: zone.name,
         full_address: r.address,
         package_id: p.id,
-        package_title: q.title,
+        package_title: r.base && r.customTitle?.trim() ? r.customTitle.trim() : q.title,
         duration_days: s.days,
         delivery_schedule_type: plan,
         start_date: r.start,
@@ -333,27 +401,40 @@ export async function POST(req: Request) {
         addons_total: q.extra / 100,
         grand_total: q.total / 100,
         payment_method: 'eft',
-        order_note: [q.menu, ...q.labels, r.note].filter(Boolean).join(' · '),
+        order_note: [q.menu, ...q.labels, ...q.extras.map((a) => a.qty + ' × ' + a.label), r.note]
+          .filter(Boolean)
+          .join(' · '),
         invoice_type: 'individual',
-        invoice_details: { selection: s },
+        invoice_details: { selection: s, manual: true },
         discount_total: 0,
       }
       check(/^LD[0-9a-f]{32}$/.test(r.oid))
-      const lines = [{ order, deliveries }],
-        numbers = result(
-          await db.rpc('ld05_create', {
-            payload: {
-              oid: r.oid,
-              fp: stamp(lines),
-              lines,
-              amount: q.total,
-              method: 'eft',
-              sandbox: false,
-              email: r.email,
-            },
-          }),
-        )
-      return log('create', 'orders/' + numbers.join(','))
+      const lines = [{ order, deliveries }]
+      const amount = Number(r.paid || 0)
+      check(
+        Number.isFinite(amount) && amount >= 0 && amount * 100 <= q.total + 0.000001,
+        'Tahsilat toplamı aşamaz.',
+      )
+      const data_in = {
+        token: r.oid,
+        amount,
+        excluded: r.excluded,
+        courier: r.courier || '',
+        diet: r.dietNote || '',
+        private: r.private || '',
+        memo: r.base ? r.reason : 'Manuel kayıt',
+        payload: {
+          oid: r.oid,
+          fp: stamp(lines),
+          lines,
+          amount: q.total,
+          method: 'eft',
+          sandbox: false,
+          email: r.email,
+        },
+      }
+      const number = result(await db.rpc('ld12_manage', { cmd: 'manual', actor_id: user.id, data_in }))
+      return reply({ ok: true, warning: number + ' oluşturuldu.' })
     }
     check(action === 'save' && Object.hasOwn(fields, k) && r)
     const out = validate(k, r)
@@ -438,6 +519,37 @@ export async function POST(req: Request) {
         delete out.slug
         delete out.cover_image
       }
+    }
+    if (k === 'orders' && r.addressDates?.length) {
+      const addresses = { ...existing.temp_address_changes },
+        notes = { ...existing.temp_address_notes }
+      const available = result(
+        await db
+          .from('order_deliveries')
+          .select('delivery_date')
+          .eq('order_id', id)
+          .in('status', ['scheduled', 'pending_payment']),
+      )
+      const first = (await dates()).first
+      for (const day of r.addressDates) {
+        check(
+          day >= first && available.some((x: Row) => x.delivery_date === day),
+          'Teslimat zamanı geçti veya takvim değişti.',
+        )
+        if (r.clearAddress) {
+          delete addresses[day]
+          delete notes[day]
+        } else {
+          check(
+            typeof r.tempAddress === 'string' && r.tempAddress.trim().length > 7,
+            'Geçici açık adresi yaz.',
+          )
+          addresses[day] = r.tempAddress.trim()
+          notes[day] = String(r.tempNote || '')
+        }
+      }
+      out.temp_address_changes = addresses
+      out.temp_address_notes = notes
     }
     const saved = result(
       await (id ? db.from(k).update(out).eq('id', id) : db.from(k).insert(out)).select('id').single(),

@@ -60,16 +60,46 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     ? await catalogDb()
         .from('orders')
         .select(
-          'order_number,weight_kg,package_title,grand_total,status,payment_status,start_date,estimated_end_date,order_deliveries(delivery_date,package_quantity,status)',
+          'id,order_number,weight_kg,package_title,grand_total,status,payment_status,start_date,estimated_end_date,order_deliveries(delivery_date,package_quantity,status)',
         )
         .eq('user_id', u.id)
         .order('created_at', { ascending: false })
         .limit(50)
     : null
+  const owned = orders?.data || []
+  const updates =
+    u && owned.length
+      ? (
+          await catalogDb()
+            .from('ld12_history')
+            .select('order_id,created_at,content')
+            .eq('kind', 'customer')
+            .in(
+              'order_id',
+              owned.map((x) => x.id),
+            )
+            .order('created_at', { ascending: false })
+            .limit(25)
+        ).data || []
+      : []
   const areas = u ? (await loadCatalog([])).regions : []
   if (u)
     return (
       <Frame tag="Hesabım" title={'Merhaba, ' + (u.profile.full_name?.split(' ')[0] || 'Leziz üyesi')}>
+        {!!updates.length && (
+          <details className="mb-6 rounded-2xl border border-ld-border bg-white p-5">
+            <summary className="cursor-pointer font-bold">Sipariş mesajlarım ({updates.length})</summary>
+            {updates.map((n, i) => (
+              <article key={i} className="mt-3 border-t border-ld-border py-3">
+                <b>
+                  {owned.find((x) => x.id === n.order_id)?.order_number} ·{' '}
+                  {new Date(n.created_at).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' })}
+                </b>
+                <p>{n.content}</p>
+              </article>
+            ))}
+          </details>
+        )}
         <Panel
           demo={false}
           error={!!orders?.error}
