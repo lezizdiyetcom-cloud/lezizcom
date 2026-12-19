@@ -1,0 +1,355 @@
+.sofra {
+  --bar: 120px;
+  --coffee: #482419;
+  --rust: #b1391a;
+  --vanilla: #fff6e8;
+  --stage: max(660px, calc(100svh - var(--bar)));
+  --side: max(7vw, calc((100vw - 1160px) / 2));
+}
+.sofra .bg-ld-petrol {
+  background-color: #673122;
+}
+.sofra .bg-ld-petrol-dark {
+  background-color: var(--coffee);
+}
+.sofra .bg-ld-cream {
+  background-color: var(--vanilla);
+}
+.sofra .text-ld-petrol-dark,
+.sofra .text-ld-petrol {
+  color: var(--coffee);
+}
+.scenes {
+  position: relative;
+  color: var(--coffee);
+  background: var(--vanilla);
+  overflow: clip;
+  isolation: isolate;
+}
+.scenes aside {
+  position: sticky;
+  top: var(--bar);
+  height: var(--stage);
+  margin-bottom: calc(-1 * var(--stage));
+  pointer-events: none;
+  z-index: -1;
+}
+.sauce {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: clamp(112px, 16vw, 300px);
+  color: #673122;
+}
+.plate {
+  position: absolute;
+  width: min(42vw, 62svh, 600px);
+  left: 53%;
+  top: 47%;
+  transform: translate(var(--drift, 0%), -50%);
+}
+.plate:before,
+.plate:after {
+  content: '';
+  position: absolute;
+}
+.plate:before {
+  inset: -12% -50% -6% -8%;
+  background: #ffd7ac;
+  border-radius: 65% 35% 60% 40%/50% 55% 45% 50%;
+  transform: rotate(var(--turn, -13deg));
+  transition: background 0.8s;
+}
+.scenes[data-scene='1'] .plate:before {
+  background: #dadfb3;
+}
+.scenes[data-scene='2'] .plate:before {
+  background: #ffc4a5;
+}
+.plate:after {
+  inset: 103% 13% -10%;
+  background: #6a351c50;
+  filter: blur(12px);
+  border-radius: 50%;
+}
+.plate img {
+  width: 100%;
+  rotate: var(--turn, -13deg);
+  scale: var(--size, 1);
+  animation: floatplate 5s ease-in-out infinite;
+  filter: drop-shadow(5px 14px 12px #54210624);
+}
+@keyframes floatplate {
+  50% {
+    transform: translateY(-3%);
+  }
+}
+.plate b,
+.plate i {
+  position: absolute;
+  z-index: 1;
+  background: radial-gradient(circle at 30% 20%, #ffa864, #dc3c13 36%, #861808);
+  width: 8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 10%;
+  right: 0;
+  box-shadow: 6px 12px 12px #7b321325;
+  transform: translateY(var(--drift, 0%));
+}
+.plate b:nth-child(2),
+.plate b:nth-child(3) {
+  background: linear-gradient(
+    45deg,
+    #31612a,
+    #94b944 48%,
+    #568324 50%,
+    #7aa040
+  );
+  border-radius: 85% 0;
+  top: 73%;
+  left: -10%;
+  rotate: var(--turn);
+}
+.plate b:nth-child(3) {
+  top: 89%;
+  left: 93%;
+  rotate: 65deg;
+  width: 6%;
+}
+.plate b:nth-child(4) {
+  width: 5%;
+  left: 6%;
+  top: 1%;
+}
+.scenes section {
+  height: var(--stage);
+  padding: 0 var(--side);
+  position: relative;
+  display: flex;
+  align-items: center;
+  scroll-margin-top: var(--bar);
+}
+.words {
+  width: 47%;
+  padding-bottom: 3%;
+}
+.words small {
+  font: 700 13px system-ui;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+.words h1 {
+  font: 950 clamp(48px, 6.4vw, 104px)/0.97 system-ui;
+  letter-spacing: -0.065em;
+  margin: 22px 0;
+}
+.words em {
+  color: var(--rust);
+  font-style: normal;
+}
+.words p {
+  font: 500 clamp(16px, 1.4vw, 21px)/1.55 system-ui;
+  max-width: 385px;
+}
+.words a {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  border-radius: 50px;
+  border: 2px solid var(--coffee);
+  padding: 14px 25px;
+  margin-top: 28px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+.words a:hover,
+#secim a {
+  background: var(--coffee);
+  color: white;
+}
+#secim a:hover {
+  background: var(--rust);
+}
+#ogunler .words {
+  padding-bottom: 160px;
+}
+.meals {
+  position: absolute;
+  bottom: 9%;
+  display: flex;
+  gap: 1vw;
+}
+.meals div {
+  padding: 18px;
+  width: clamp(140px, 13vw, 190px);
+  background: #783f28;
+  color: white;
+  box-shadow: 0 16px 18px #5327111a;
+  border-radius: 12px;
+  rotate: -8deg;
+  font: 500 14px/1.25 system-ui;
+  transition: transform 0.65s;
+  transform: translateY(60px);
+}
+.meals strong {
+  display: block;
+  font-size: 20px;
+  margin: 12px 0 6px;
+  letter-spacing: -0.04em;
+}
+.meals div:nth-child(2) {
+  background: #ffcd80;
+  color: #50240e;
+  rotate: 5deg;
+}
+.meals div:nth-child(3) {
+  background: #fde5d1;
+  color: #50240e;
+  rotate: -4deg;
+}
+.meals div:last-child {
+  background: #d5e4ba;
+  color: #243d20;
+  rotate: 9deg;
+}
+.scenes[data-scene='1'] .meals div {
+  transform: translateY(0);
+}
+.scenes[data-scene='1'] .meals div:hover {
+  transform: translateY(-14px);
+}
+.scenes nav {
+  position: sticky;
+  bottom: 43svh;
+  width: 28px;
+  margin: -84px 12px 0 auto;
+}
+.scenes nav a {
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.scenes nav a:before {
+  content: '';
+  border: 1px solid;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+}
+.scenes[data-scene='0'] nav a:first-child:before,
+.scenes[data-scene='1'] nav a:nth-child(2):before,
+.scenes[data-scene='2'] nav a:last-child:before {
+  background: currentColor;
+}
+@media (max-width: 1159px) {
+  .sofra {
+    --bar: 100px;
+  }
+}
+@media (max-width: 760px) {
+  .sofra {
+    --stage: max(750px, calc(100svh - 100px));
+  }
+  .scenes section {
+    align-items: flex-start;
+    padding-top: 62px;
+  }
+  .plate {
+    width: min(70vw, 320px);
+    left: 50%;
+    top: 70%;
+    translate: -50% 0;
+  }
+  .words {
+    width: 100%;
+  }
+  .words h1 {
+    font-size: clamp(43px, 11vw, 60px);
+    margin: 10px 0;
+  }
+  .words p {
+    max-width: 90%;
+    font-size: 15px;
+  }
+  .words a {
+    padding: 10px 18px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .scenes nav {
+    margin-right: 1px;
+  }
+  .meals {
+    bottom: 5%;
+    left: 5%;
+    width: 90%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .meals div {
+    width: auto;
+    font-size: 12px;
+    padding: 10px;
+    rotate: 0deg !important;
+    transform: none;
+  }
+  .meals svg {
+    width: 16px;
+    float: right;
+  }
+  .meals strong {
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+  .scenes[data-scene='1'] .plate {
+    top: 59%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate img,
+  .plate:before,
+  .plate b {
+    animation: none;
+    rotate: 0deg;
+    scale: 1;
+    transform: none;
+  }
+  .plate {
+    --drift: 0% !important;
+  }
+  .meals div {
+    transition: none;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .meals {
+    bottom: 78px;
+  }
+  #ogunler .words p {
+    display: none;
+  }
+  .scenes .plate {
+    transition: top 0.55s ease;
+  }
+  .scenes[data-scene='1'] .plate {
+    top: 53%;
+    width: min(66vw, 265px);
+  }
+  #ogunler .words a {
+    margin-top: 4px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .words h1 {
+    font-size: 5.7vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scenes .plate {
+    transition: none;
+  }
+}
