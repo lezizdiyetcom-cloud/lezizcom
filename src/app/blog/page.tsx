@@ -1,5 +1,6 @@
 import Frame from '@/components/ld/Frame'
 import Journal from '@/components/ld/Journal'
+export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Sofra günlüğü · Leziz Blog' }
 export default function Blog() {
   return (

@@ -51,7 +51,7 @@ const services = [
 ] as const
 
 export default function HomeHero({ slides }: { slides?: HeroSlideItem[] }) {
-  const list = [intro, ...(slides ?? [])]
+  const list = slides?.length ? slides : [intro]
   const [index, setIndex] = useState(0)
   const [failed, setFailed] = useState('')
   const i = index % list.length
@@ -138,10 +138,7 @@ export default function HomeHero({ slides }: { slides?: HeroSlideItem[] }) {
                       >
                         {slide.button_text || intro.button_text} <ArrowRight size={18} />
                       </Link>
-                      <Link
-                        href="/paket-sihirbazi"
-                        className="py-3 text-white underline underline-offset-4"
-                      >
+                      <Link href="/paket-sihirbazi" className="py-3 text-white underline underline-offset-4">
                         Paket sihirbazı
                       </Link>
                     </div>

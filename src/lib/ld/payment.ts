@@ -5,7 +5,7 @@ export async function dates() {
   const { data, error } = await catalogDb()
     .from('calendar_blocks')
     .select('blocked_date')
-    .eq('block_type', 'holiday')
+    .in('block_type', ['holiday', 'quota_full'])
     .gte('blocked_date', earliest())
   if (error) throw Error('Takvim alınamadı.')
   const now = Date.now()

@@ -28,14 +28,15 @@ export async function products(slugs?: string[]) {
     console.error('[LD-KATALOG]', code, status)
     throw new Error('LD_' + code)
   }
-  const list = (data as Product[])
-    .filter(available)
-    .map((p) => (stories[p.woo_id] ? { ...p, cover_image: '/ld5/' + p.woo_id + '.webp' } : p))
+  const list = (data as Product[]).filter(available).map((p) => ({
+    ...p,
+    is_popular: p.leziz_options.panel_popular ?? (Number(p.woo_id) === 2136 || p.is_popular),
+    cover_image:
+      p.leziz_options.panel_cover || (stories[p.woo_id] ? '/ld5/' + p.woo_id + '.webp' : p.cover_image),
+  }))
   if (data.length && !list.length) throw new Error('LD_FIYAT_FORMATI')
   if (!data.length && !slugs)
-    console.warn(
-      '[LD-KATALOG] Aktif kayıt bulunamadı. Proje bağlantısını ve veri erişimini kontrol edin.',
-    )
+    console.warn('[LD-KATALOG] Aktif kayıt bulunamadı. Proje bağlantısını ve veri erişimini kontrol edin.')
   if (slugs?.length === 1 && list.length === 1) {
     const menu = await db
       .from('packages')
@@ -58,8 +59,7 @@ export async function getList() {
     return {
       list: [] as Product[],
       issue:
-        'Paketler şu anda yüklenemiyor.' +
-        (process.env.NODE_ENV === 'development' ? ' (' + code + ')' : ''),
+        'Paketler şu anda yüklenemiyor.' + (process.env.NODE_ENV === 'development' ? ' (' + code + ')' : ''),
     }
   }
 }

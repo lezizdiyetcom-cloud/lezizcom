@@ -56,10 +56,7 @@ export default function Configure(props: Props) {
   const router = useRouter()
   useEffect(() => {
     const { data } = createClient().auth.onAuthStateChange((event, session) => {
-      if (
-        (event === 'SIGNED_IN' || event === 'SIGNED_OUT') &&
-        (session?.user.id ?? null) !== props.userId
-      )
+      if ((event === 'SIGNED_IN' || event === 'SIGNED_OUT') && (session?.user.id ?? null) !== props.userId)
         router.refresh()
     })
     return () => data.subscription.unsubscribe()
@@ -128,11 +125,7 @@ function Form({
     c.regions.filter((r) => r.side === side).map((r) => [r.district_id, r.district] as const),
   )
   const calories = p.leziz_options.calories ?? []
-  const pending = !selected
-    ? 'Teslimat mahalleni seç.'
-    : calories.length && !s.calorie
-      ? 'Kalorini seç.'
-      : ''
+  const pending = !selected ? 'Teslimat mahalleni seç.' : calories.length && !s.calorie ? 'Kalorini seç.' : ''
   let price: ReturnType<typeof quote> | undefined
   let problem = ''
   if (!pending) {
@@ -176,8 +169,8 @@ function Form({
         <div className={panel}>
           <h1 className="font-serif text-2xl font-bold leading-tight">{p.title}</h1>
           <p className="mt-4 flex flex-wrap items-baseline gap-x-2 text-xs text-ld-muted">
-            <strong className="text-2xl font-extrabold text-ld-petrol">{amount(starting(p))}</strong>{' '}
-            günlük başlangıç fiyatı
+            <strong className="text-2xl font-extrabold text-ld-petrol">{amount(starting(p))}</strong> günlük
+            başlangıç fiyatı
           </p>
           <p className="mt-4 text-sm leading-6 text-ld-muted">{p.short_description}</p>
           {p.leziz_options.start_weekday_iso === 1 && (
@@ -200,10 +193,14 @@ function Form({
             </div>
           )}
         </div>
-        {stories[p.woo_id] && (
+        {(stories[p.woo_id] || p.leziz_options.story_text) && (
           <div className={panel}>
-            <h2 className="font-serif text-xl font-bold">{stories[p.woo_id][0]}</h2>
-            <p className="mt-3 text-sm leading-7 text-ld-muted">{stories[p.woo_id][1]}</p>
+            <h2 className="font-serif text-xl font-bold">
+              {p.leziz_options.story_title || stories[p.woo_id]?.[0] || p.title}
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-ld-muted">
+              {p.leziz_options.story_text || stories[p.woo_id]?.[1]}
+            </p>
             <details className="mt-4 border-t border-ld-border pt-4 text-sm leading-6">
               <summary className="cursor-pointer font-bold">Mutfağımızdan kapına</summary>
               <p className="mt-3">
@@ -211,9 +208,8 @@ function Form({
                 pişirir. Mevsime göre tarifler ve eşlikçiler değişebilir.
               </p>
               <p className="mt-3">
-                Öğünlerini seçtiğin programa göre porsiyonlayıp ayrı ayrı paketliyoruz. İstanbul içinde
-                soğuk zincirle teslim ediyoruz. Mahalleni seçtiğinde bölgenin teslimat aralığını
-                görebilirsin.
+                Öğünlerini seçtiğin programa göre porsiyonlayıp ayrı ayrı paketliyoruz. İstanbul içinde soğuk
+                zincirle teslim ediyoruz. Mahalleni seçtiğinde bölgenin teslimat aralığını görebilirsin.
               </p>
             </details>
             <p className="mt-4 text-xs leading-5 text-ld-muted">
@@ -235,13 +231,8 @@ function Form({
           <div className="space-y-4 p-4 text-sm">
             {menuDays.length ? (
               menuDays.map((d, i) => (
-                <section
-                  key={i}
-                  className="rounded-xl border border-ld-border p-4 [overflow-wrap:anywhere]"
-                >
-                  <h3 className="border-b border-ld-border pb-2 font-bold">
-                    {d.day || i + 1 + '. Gün'}
-                  </h3>
+                <section key={i} className="rounded-xl border border-ld-border p-4 [overflow-wrap:anywhere]">
+                  <h3 className="border-b border-ld-border pb-2 font-bold">{d.day || i + 1 + '. Gün'}</h3>
                   <ul className="space-y-3 pt-3">
                     {d.meals.filter(Boolean).map((m, j) => (
                       <li key={j}>
@@ -252,9 +243,7 @@ function Form({
                           )}
                         </div>
                         {m.desc && (
-                          <p className="mt-1 whitespace-pre-line text-sm leading-5 text-ld-muted">
-                            {m.desc}
-                          </p>
+                          <p className="mt-1 whitespace-pre-line text-sm leading-5 text-ld-muted">{m.desc}</p>
                         )}
                       </li>
                     ))}
@@ -507,9 +496,7 @@ function Form({
                 <summary className="cursor-pointer text-sm font-bold">
                   Ek ürünler · {Object.values(s.extras).reduce((a, b) => a + b, 0)} adet
                 </summary>
-                <p className="my-3 text-xs text-ld-muted">
-                  Seçilen adetler her paket için bir kez eklenir.
-                </p>
+                <p className="my-3 text-xs text-ld-muted">Seçilen adetler her paket için bir kez eklenir.</p>
                 {c.addons.map((a) => (
                   <div
                     key={a.id}

@@ -1,20 +1,19 @@
-import { articles } from '@/lib/ld/journal'
+import { written } from '@/lib/ld/content'
+export const dynamic = 'force-dynamic'
 import Frame from '@/components/ld/Frame'
 import { notFound } from 'next/navigation'
 type Props = { params: Promise<{ slug: string }> }
-export function generateStaticParams() {
-  return articles.map(({ slug }) => ({ slug }))
-}
 async function get({ params }: Props) {
   const { slug } = await params
-  return articles.find((a) => a.slug === slug) || notFound()
+  return (await written()).find((a) => a.slug === slug) || notFound()
 }
 export async function generateMetadata(p: Props) {
   const a = await get(p)
   return { title: a.title, description: a.lead }
 }
 export default async function Story(p: Props) {
-  const a = await get(p),
+  const articles = await written(),
+    a = await get(p),
     next = articles[(articles.indexOf(a) + 1) % articles.length]
   return (
     <Frame
@@ -31,11 +30,7 @@ export default async function Story(p: Props) {
         <a className="text-sm font-bold underline" href="/blog">
           ← Sofra günlüğü
         </a>
-        <img
-          src={a.image}
-          className="my-8 aspect-[16/9] w-full rounded-3xl object-cover"
-          alt={a.title}
-        />
+        <img src={a.image} className="my-8 aspect-[16/9] w-full rounded-3xl object-cover" alt={a.title} />
         <p className="font-serif text-2xl leading-relaxed">{a.lead}</p>
         {a.body.map((s, i) =>
           i % 2 ? (

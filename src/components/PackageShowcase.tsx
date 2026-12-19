@@ -24,9 +24,8 @@ export default function PackageShowcase({
   all?: boolean
   initial?: string
 }) {
-  const list = packages
-    .filter(available)
-    .map((p) => (Number(p.woo_id) === 2136 ? { ...p, is_popular: true } : p))
+  const list = packages.filter(available)
+
   const tags = (p: Product) =>
     p.leziz_options.categories?.length ? p.leziz_options.categories : [p.category || 'Diğer']
   const categories = ['Tümü', ...new Set(list.flatMap(tags))]
@@ -75,9 +74,7 @@ export default function PackageShowcase({
     </Link>
   ))
   return (
-    <section
-      className={all ? 'bg-ld-cream py-12 text-ld-petrol-dark' : 'bg-ld-petrol-dark py-16 text-white'}
-    >
+    <section className={all ? 'bg-ld-cream py-12 text-ld-petrol-dark' : 'bg-ld-petrol-dark py-16 text-white'}>
       <div className="mx-auto max-w-7xl px-5 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>

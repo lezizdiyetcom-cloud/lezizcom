@@ -1,3 +1,4 @@
+import { content } from '@/lib/ld/content'
 import SocialTiles from './SocialTiles'
 import { Plus, ArrowUpRight } from 'lucide-react'
 
@@ -38,33 +39,9 @@ export async function Social() {
   const posts = await feed()
   return <SocialTiles feed={posts} />
 }
-const faq = [
-  [
-    'Hangi paketle başlamalıyım?',
-    'Paket sihirbazında öğün düzenini, beslenme tercihini ve bütçeni seç. Uygun seçeneklerin örnek menülerini ve günlük fiyatlarını karşılaştır.',
-  ],
-  [
-    'İlk teslimatım ne zaman gelir?',
-    'İstanbul saatiyle 12.00’den önce en erken ertesi gün, 12.00 ve sonrasında iki gün sonra başlayabilirsin. Kapalı günler ve pakete özel başlangıç kuralları takvime yansır.',
-  ],
-  [
-    'Pazar günü başlayabilir miyim?',
-    'Her gün planında önceki cumartesi teslimata uygunsa pazar gününü seçebilirsin. İlk menü cumartesi gelir, paket süren pazar başlar.',
-  ],
-  [
-    'Hafta sonlarını atlayabilir miyim?',
-    'Hafta içi planında yalnız pazartesi ile cuma arasında teslimat yapılır. Pazar hariç planında cumartesi de menü alırsın.',
-  ],
-  [
-    'Mahalleme teslimat var mı?',
-    'Paket detayında yaka, ilçe ve mahalle seçerek uygun saat aralığını ve varsa ek teslimat ücretini görebilirsin.',
-  ],
-  [
-    'Alerjenleri nasıl öğrenirim?',
-    'Örnek menü günlük içeriğin tamamını göstermeyebilir. Sipariş vermeden önce paketin adını belirterek ekibimizden içerik ve çapraz temas bilgisi iste.',
-  ],
-]
-export function Faq() {
+export async function Faq() {
+  const faq = (await content('faq')).map((x) => [x.question, x.answer])
+  if (!faq.length) return null
   return (
     <section id="sss" className="scroll-mt-36 bg-ld-sky-soft text-ld-petrol-dark">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.6fr]">

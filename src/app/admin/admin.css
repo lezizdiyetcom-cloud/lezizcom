@@ -1,0 +1,579 @@
+.ld-admin {
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+  background: #f2f6fa;
+  min-height: 100dvh;
+  color: #122039;
+  --mint: #008467;
+  --line: #e0e7ef;
+  --dim: #5c6d82;
+}
+.ld-admin :is(h1, h2, h3, strong, b) {
+  font-family: inherit;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.ld-admin h1 {
+  font-size: 21px;
+}
+.ld-admin h2 {
+  font-size: 17px;
+}
+.ld-admin h3 {
+  font-size: 15px;
+}
+.ld-admin svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.ld-admin button,
+.ld-admin .ad-bottom a {
+  font: 650 13px/1.35 system-ui;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 13px;
+  background: #edf2f7;
+  color: #21334c;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.ld-admin button:hover:not(:disabled) {
+  background: #dae8f4;
+}
+.ld-admin button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ld-admin button.green,
+.ld-admin nav button.chosen {
+  color: white;
+  background: var(--mint);
+}
+.ld-admin button.green:hover:not(:disabled) {
+  background: #00634e;
+}
+.ld-admin :focus-visible {
+  outline: 3px solid #6fbcff;
+  outline-offset: 2px;
+}
+.ld-admin :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font: 400 14px/1.45 system-ui;
+  color: #132239;
+  background: white;
+  border: 1px solid #ced9e4;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 5px;
+}
+.ld-admin input[type='checkbox'] {
+  accent-color: var(--mint);
+  width: 16px;
+  height: 16px;
+}
+.ld-admin textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+.ld-admin label,
+.ad-label {
+  font-size: 13px;
+  font-weight: 650;
+}
+.ld-admin .ad-print,
+.ld-admin .ad-mobile,
+.ld-admin .ad-dim {
+  display: none;
+}
+.ld-admin aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 252px;
+  background: #101b30;
+  color: white;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+}
+.ad-brand {
+  padding: 18px 22px;
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid #ffffff18;
+}
+.ad-brand img,
+.ad-login img {
+  width: 124px;
+  height: 52px;
+  object-fit: contain;
+  margin-bottom: 5px;
+}
+.ad-brand small,
+.ld-admin nav small {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #64e2c3;
+  font-weight: 700;
+}
+.ld-admin nav {
+  overflow: auto;
+  flex: 1;
+  padding: 4px 12px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #386366 transparent;
+}
+.ld-admin nav small {
+  display: block;
+  color: #98aac4;
+  margin: 17px 12px 7px;
+}
+.ld-admin nav button {
+  width: 100%;
+  background: none;
+  color: #e0e9f5;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  margin: 1px 0;
+  font-weight: 550;
+}
+.ld-admin nav button:hover:not(:disabled),
+.ld-admin .ad-bottom button:hover:not(:disabled) {
+  background: #253653;
+  color: white;
+}
+.ad-bottom {
+  padding: 16px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #ffffff20;
+}
+.ld-admin .ad-bottom a {
+  background: #113b43;
+  color: #80f0cf;
+  flex: 1;
+}
+.ld-admin .ad-bottom button {
+  color: #ffc2be;
+  background: #402134;
+}
+.ad-main {
+  margin-left: 252px;
+}
+.ad-main header,
+.ad-top,
+.ad-title,
+.ad-row,
+.ad-save,
+.ad-line,
+.ad-check,
+.ad-pages,
+.ad-tabs,
+.ad-options,
+.ad-dates,
+.ad-tiers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ad-main header {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 4;
+  min-height: 68px;
+  padding: 12px 3%;
+  border-bottom: 1px solid var(--line);
+}
+.ad-main header h1,
+.ad-top > div:first-child {
+  margin-right: auto;
+}
+.ad-main header span {
+  font-size: 12px;
+  background: #e5faf4;
+  color: #006953;
+  border-radius: 30px;
+  padding: 6px 14px;
+}
+.ad-main main {
+  max-width: 1320px;
+  margin: auto;
+  padding: 32px 3%;
+}
+.ad-panel,
+.ld-admin .ad-stats button,
+.ld-admin dialog,
+.ad-login form {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 3px 6px #13243a08,
+    0 1px 1px #13243a05;
+  border-radius: 18px;
+  padding: 24px;
+}
+.ad-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.ld-admin .ad-stats button {
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.ad-stats span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--dim);
+}
+.ad-stats svg,
+.ad-stats small,
+.ad-sum {
+  color: var(--mint);
+}
+.ad-stats strong {
+  font-size: clamp(18px, 1.6vw, 26px);
+}
+.ld-admin .ad-stats button:last-child {
+  background: #fffaeb;
+  border-color: #f6dd96;
+}
+.ld-admin .ad-stats button:last-child * {
+  color: #894608;
+}
+.ad-top {
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.ad-top h2 small,
+.ad-data p,
+.ad-top p,
+.ad-empty,
+.ad-summary p {
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 4px;
+}
+.ad-search {
+  position: relative;
+}
+.ad-search svg {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  color: #63778d;
+}
+.ld-admin .ad-search input:not([type='checkbox']) {
+  padding-left: 36px;
+  margin: 0;
+}
+.ld-admin .ad-top > input:not([type='checkbox']),
+.ld-admin .ad-top > select {
+  width: auto;
+  margin: 0;
+}
+.ad-tabs,
+.ad-tiers,
+.ad-dates {
+  gap: 6px;
+  margin: 14px 0 0;
+}
+.ad-tabs button {
+  border-radius: 22px;
+  padding: 8px 13px;
+}
+.ad-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+.ad-row:last-child {
+  border: 0;
+}
+.ad-row > img {
+  width: 78px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f6f9fc;
+}
+.ad-data {
+  flex: 1;
+  min-width: 150px;
+}
+.ad-title {
+  gap: 7px;
+}
+.ad-title code,
+.ad-title small,
+.ad-title mark,
+.ad-tiers span {
+  padding: 3px 8px;
+  font: bold 11px/1.5 system-ui;
+  border-radius: 6px;
+}
+.ad-title code,
+.ld-admin .ad-row > button:last-child {
+  background: #13203a;
+  color: white;
+}
+.ld-admin .ad-row > button:last-child:hover:not(:disabled) {
+  background: var(--mint);
+}
+.ad-title small {
+  background: #d7faee;
+  color: #006548;
+}
+.ad-title mark,
+.ad-title .off {
+  background: #fff0c4;
+  color: #794208;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ad-products,
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+.ad-products .ad-row {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  align-items: flex-start;
+}
+.ad-products .ad-pop {
+  border: 2px solid #f3bf33;
+}
+.ad-products .ad-row > button {
+  margin-left: auto;
+}
+.ad-products img {
+  object-fit: cover;
+}
+.ad-tiers span {
+  background: #f3f6fa;
+  color: #44546c;
+}
+.ad-pages,
+.ad-save {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.ad-empty {
+  text-align: center;
+  padding: 45px 0;
+}
+.ld-admin dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(850px, 95vw);
+  max-height: 92dvh;
+  color: #13203a;
+  overflow: auto;
+}
+.ld-admin dialog::backdrop {
+  background: #081429ad;
+}
+.ld-admin dialog .ad-top {
+  position: sticky;
+  top: -24px;
+  background: white;
+  padding: 16px 0;
+  justify-content: space-between;
+  z-index: 2;
+  margin: -15px 0 16px;
+}
+.ad-wide {
+  grid-column: 1/-1;
+}
+.ad-list,
+.ad-summary {
+  background: #f6f9fc;
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.ad-line {
+  margin-top: 8px;
+  align-items: flex-end;
+}
+.ad-line > *:not(button) {
+  flex: 1;
+  min-width: 85px;
+}
+.ad-check,
+.ad-options {
+  margin-top: 8px;
+}
+.ad-summary button {
+  margin: 6px 6px 0 0;
+}
+.ad-save {
+  position: sticky;
+  bottom: -24px;
+  background: white;
+  padding-bottom: 16px;
+}
+.ld-admin [role='alert']:not(:empty),
+.ad-good {
+  color: #9c2531;
+  background: #fff1f1;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.ad-good {
+  color: #006548;
+  background: #dcf9ee;
+}
+.ad-login {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at top, #174555, #101b30 68%);
+}
+.ad-login form {
+  width: min(410px, 100%);
+  display: grid;
+  gap: 16px;
+  padding: 30px;
+}
+.ad-login img {
+  background: #12263f;
+  border-radius: 10px;
+  padding: 6px;
+}
+.ad-login a {
+  color: var(--mint);
+}
+@media (max-width: 1100px) {
+  .ad-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ad-products {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .ad-main {
+    margin: 0;
+  }
+  .ld-admin aside {
+    display: none;
+  }
+  .ld-admin aside.shown {
+    display: flex;
+  }
+  .ld-admin .ad-mobile {
+    display: flex;
+  }
+  .ld-admin .ad-dim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #08142999 !important;
+    z-index: 79;
+    border-radius: 0;
+  }
+}
+@media (max-width: 620px) {
+  .ad-main header span {
+    display: none;
+  }
+  .ad-main header h1 {
+    font-size: 16px;
+    flex: 1;
+  }
+  .ad-main main {
+    padding: 16px 10px;
+  }
+  .ad-panel,
+  .ad-stats button {
+    padding: 13px;
+  }
+  .ad-stats {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .ad-stats span {
+    font-size: 12px;
+  }
+  .ad-row {
+    gap: 9px;
+  }
+  .ad-data {
+    flex-basis: 100%;
+  }
+  .ad-row button:last-child {
+    margin-left: auto;
+  }
+  .ad-grid {
+    grid-template-columns: 1fr;
+  }
+  .ad-search {
+    width: 100%;
+  }
+  .ld-admin dialog {
+    padding: 16px;
+  }
+  .ld-admin dialog .ad-top {
+    top: -16px;
+  }
+  .ad-save {
+    bottom: -16px;
+  }
+  .ld-admin :is(input, select, textarea) {
+    font-size: 16px !important;
+  }
+}
+@page ldlabel {
+  size: 80mm 80mm;
+  margin: 0;
+}
+@media print {
+  .ad-shell:has(.ad-print) > :not(.ad-print) {
+    display: none;
+  }
+  .ld-admin .ad-print {
+    display: block;
+    font: 10pt/1.32 system-ui;
+    color: black;
+    background: white;
+  }
+  .ad-print section {
+    page: ldlabel;
+    break-after: page;
+    padding: 4mm;
+    overflow-wrap: anywhere;
+  }
+  .ad-print section:last-child {
+    break-after: auto;
+  }
+}

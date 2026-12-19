@@ -1,7 +1,9 @@
-import { articles } from '@/lib/ld/journal'
+import { written } from '@/lib/ld/content'
 import { ArrowUpRight, Clock3 } from 'lucide-react'
 import Rail from './Rail'
-export default function Journal({ home = false }: { home?: boolean }) {
+export default async function Journal({ home = false }: { home?: boolean }) {
+  const articles = await written()
+  if (!articles.length) return null
   const cards = articles.slice(0, home ? 6 : undefined).map((a) => (
     <a
       href={'/blog/' + a.slug}

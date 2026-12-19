@@ -28,11 +28,7 @@ const norm = (v?: string | null) =>
     .replace(/\s+/g, ' ')
 
 export function matchRegion(rows: Region[], p: Profile | null, cityId: number) {
-  if (
-    !p ||
-    (p.city_id != null && Number(p.city_id) !== cityId) ||
-    (p.city && norm(p.city) !== 'istanbul')
-  )
+  if (!p || (p.city_id != null && Number(p.city_id) !== cityId) || (p.city && norm(p.city) !== 'istanbul'))
     return null
   if ((!p.district_id && !norm(p.district)) || (!p.neighborhood_id && !norm(p.neighborhood))) return null
   const matches = rows.filter(
@@ -59,6 +55,10 @@ export type Product = {
   is_popular: boolean
   custom_duration_prices: Tier[]
   leziz_options: {
+    panel_cover?: string
+    panel_popular?: boolean
+    story_text?: string
+    story_title?: string
     calories: number[]
     office_variants: Variant[]
     categories: string[]
