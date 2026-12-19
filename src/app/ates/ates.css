@@ -1,0 +1,52 @@
+.ld-warm .bg-ld-petrol {
+  background-color: #bf3822;
+}
+.ld-warm .bg-ld-petrol-dark {
+  background-color: #82271f;
+}
+.ld-warm .text-ld-petrol {
+  color: #af301c;
+}
+.ld-warm .text-ld-petrol-dark {
+  color: #59241e;
+}
+.ld-warm .bg-ld-cream {
+  background-color: #fff5e8;
+}
+.ld-warm .bg-ld-sky-soft {
+  background-color: #ffead9;
+}
+.ld-warm .bg-ld-amber {
+  background-color: #ffbd56;
+}
+.ld-warm .text-ld-amber {
+  color: #ffce7d;
+}
+.ld-warm .border-ld-petrol {
+  border-color: #b44125;
+}
+.ld-warm .from-ld-cream {
+  --tw-gradient-from: #fff5e8;
+}
+.ld-warm [class*='via-ld-cream'] {
+  --tw-gradient-via: #fff5e8f2;
+}
+.ld-warm header {
+  background: linear-gradient(110deg, #ac2725, #da491c);
+}
+.ld-warm main > section.bg-ld-petrol-dark {
+  background: linear-gradient(120deg, #88221f, #bf391d 65%, #d45225);
+}
+.ld-warm [class*='hover:bg-ld-petrol']:hover {
+  background-color: #942a1e;
+  color: white;
+}
+.ld-warm [class*='hover:text-ld-amber']:hover {
+  color: #ffe299;
+}
+.ld-warm [class*='aria-pressed:bg-ld-amber'][aria-pressed='true'] {
+  background-color: #ffcf79;
+}
+.ld-warm footer {
+  background-color: #71241b;
+}

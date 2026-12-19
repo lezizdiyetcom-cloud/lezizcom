@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Ana Marka Paleti - Leziz Diyet Petrol & Gök */
+  --color-ld-petrol: #164e6b;
+  --color-ld-petrol-dark: #0e374d;
+  --color-ld-petrol-light: #1f6589;
+  --color-ld-sky: #6da7c2;
+  --color-ld-sky-soft: #edf5f8;
+
+  /* Sıcak Nötrler */
+  --color-ld-cream: #f7f3eb;
+  --color-ld-sand: #ede5d8;
+  --color-ld-ink: #1e242b;
+  --color-ld-muted: #5b6773;
+  --color-ld-border: #e2e8ee;
+
+  /* Logo 4 Halka Vurguları */
+  --color-ld-coral: #f25c66;
+  --color-ld-emerald: #2cc580;
+  --color-ld-azure: #4ca6ff;
+  --color-ld-amber: #f7c948;
+
+  /* Tipografi */
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #1e242b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Özel Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8c7d1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #164e6b;
+}
